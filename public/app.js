@@ -119,6 +119,7 @@ function renderApp() {
         <div class="logo">fllqr</div>
         <div class="header-actions">
           <button onclick="viewProfile('${currentUser.username}')">@${currentUser.username}</button>
+          <button onclick="switchView('edit-profile')">Edit Profile</button>
           <button onclick="logout()">Logout</button>
         </div>
       </div>
@@ -181,6 +182,43 @@ async function loadView() {
       </div>
       <div class="container" id="search-results"></div>
     `;
+  } else if (currentView === 'edit-profile') {
+    content.innerHTML = `
+      <div class="auth-card" style="margin: 20px auto; max-width: 500px;">
+        <h1>Edit Profile</h1>
+        <form id="edit-profile-form">
+          <div class="form-group">
+            <label>Display Name</label>
+            <input type="text" name="display_name" value="${escapeHtml(currentUser.display_name)}" required>
+          </div>
+          <div class="form-group">
+            <label>Bio</label>
+            <textarea name="bio" class="compose-box" style="width:100%; min-height:100px; padding:12px; margin:0; border:1px solid var(--border); border-radius:10px; background:var(--bg); color:var(--text); font-family:inherit;">${escapeHtml(currentUser.bio || '')}</textarea>
+          </div>
+          <div id="edit-error" class="error-msg" style="display:none;"></div>
+          <div id="edit-success" style="display:none; color:var(--success); text-align:center; margin-top:8px;">Profile updated!</div>
+          <button type="submit" class="btn btn-primary" style="margin-top:16px;">Save Changes</button>
+        </form>
+      </div>
+    `;
+    document.getElementById('edit-profile-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = new FormData(e.target);
+      const body = Object.fromEntries(form);
+      const errEl = document.getElementById('edit-error');
+      const successEl = document.getElementById('edit-success');
+      try {
+        const data = await api('/api/me', { method: 'POST', body: JSON.stringify(body) });
+        currentUser = data.user;
+        errEl.style.display = 'none';
+        successEl.style.display = 'block';
+        setTimeout(() => { successEl.style.display = 'none'; }, 3000);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.style.display = 'block';
+        successEl.style.display = 'none';
+      }
+    });
   }
 }
 

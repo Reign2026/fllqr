@@ -117,6 +117,20 @@ app.get('/api/me', requireAuth, async (req, res) => {
   }
 });
 
+app.post('/api/me', requireAuth, async (req, res) => {
+  try {
+    const { display_name, bio } = req.body;
+    if (!display_name) return res.status(400).json({ error: 'Display name required' });
+    const result = await pool.query(
+      'UPDATE users SET display_name = $1, bio = $2 WHERE id = $3 RETURNING id, username, display_name, email, bio, avatar_url',
+      [display_name, bio || '', req.session.userId]
+    );
+    res.json({ user: result.rows[0] });
+  } catch (e) {
+    res.status(500).json({ error: 'Failed to update profile' });
+  }
+});
+
 app.get('/api/feed', requireAuth, async (req, res) => {
   try {
     const result = await pool.query(`

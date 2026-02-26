@@ -1,12 +1,12 @@
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 :root {
-  --primary: #6C5CE7;
-  --primary-dark: #5A4BD1;
-  --bg: #0F0F1A;
-  --surface: #1A1A2E;
-  --surface-hover: #222240;
-  --border: #2D2D4A;
+  --primary: #C9A84C;
+  --primary-dark: #A68A3E;
+  --bg: #000000;
+  --surface: #121212;
+  --surface-hover: #1A1A1A;
+  --border: #222222;
   --text: #E8E8F0;
   --text-muted: #8888A8;
   --danger: #FF6B6B;
